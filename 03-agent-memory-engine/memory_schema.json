@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/agent-memory-engine/v1/memory_schema.json",
+  "title": "Persistent B2B Lead Memory & Guardrail State",
+  "description": "Structured state schema for tracking B2B leads, enforcing behavioral guardrails, and auditing state transitions.",
+  "type": "object",
+  "required": [
+    "lead_id",
+    "stage",
+    "guardrails",
+    "state_transitions",
+    "updated_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "lead_id": {
+      "type": "string",
+      "pattern": "^LEAD-[0-9]{4,10}$",
+      "description": "Sanitized opaque lead identifier (zero PII)."
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "NEW",
+        "QUALIFYING",
+        "PROPOSAL_SENT",
+        "HUMAN_ESCALATION",
+        "CLOSED_WON",
+        "CLOSED_LOST"
+      ]
+    },
+    "intent_summary": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "Concise non-PII summary of business requirements."
+    },
+    "guardrails": {
+      "type": "object",
+      "required": ["allow_autonomous_reply", "require_human_approval", "max_followups"],
+      "additionalProperties": false,
+      "properties": {
+        "allow_autonomous_reply": {
+          "type": "boolean"
+        },
+        "require_human_approval": {
+          "type": "boolean"
+        },
+        "max_followups": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "blocked_topics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "state_transitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from_stage", "to_stage", "actor", "timestamp"],
+        "additionalProperties": false,
+        "properties": {
+          "from_stage": {
+            "type": "string"
+          },
+          "to_stage": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "string",
+            "enum": ["ai_agent", "human_operator", "system_guardrail"]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
